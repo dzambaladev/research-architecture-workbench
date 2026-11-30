@@ -43,7 +43,7 @@ def _make_record(row: dict, method: str, raw: dict) -> PublicationRecord:
     authors = _authors(row.get("author") or row.get("authors"))
     return PublicationRecord(
         title=title, authors=authors, year=_year(row.get("year") or row.get("date")),
-        doi=doi, url=row.get("url"), publisher=row.get("publisher") or row.get("journal"),
+        doi=doi, url=row.get("url"), publisher=row.get("publisher"),
         publication_type=row.get("ENTRYTYPE") or row.get("type"),
         abstract=row.get("abstract"), import_method=method, raw_metadata=raw,
     )
