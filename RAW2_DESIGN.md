@@ -187,6 +187,8 @@ The deduplication API must return the match basis and confidence category, not o
 - Store a project-relative managed path and checksum in Source.local_file_path and Source.local_file_checksum.
 - Do not delete or modify the user's original file.
 - Identical bytes must not be copied repeatedly.
+- A Source has one active PDF attachment in RAW-2; replacing it with different bytes is rejected rather than silently losing the prior locator. Attachment history is retained in provenance.
+- Stored relative paths are resolved and checked to remain inside the managed directory before extraction.
 - Extract text page by page using PyMuPDF. Keep page numbers as 1-based locators.
 - Text extraction returns page text for review; it does not automatically create Claims or assert that extracted text is evidence for a particular proposition.
 - Evidence creation records the selected excerpt, page locator, extraction method, and source checksum.
