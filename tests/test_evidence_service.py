@@ -77,3 +77,19 @@ def test_exports_keep_provenance():
     assert "## Sources" in service.export_markdown()
     assert "provenance" in service.export_csv("source")
     store.close()
+
+def test_search_results_can_be_imported_with_query_provenance():
+    store = SQLiteStore()
+    provider = FakeProvider()
+    provider.search = lambda query, limit=10: [
+        PublicationRecord(title="Found paper", doi="10.1234/search", raw_metadata={"id": "provider-1"})
+    ]
+    service = EvidenceService(store, provider, FakeProvider())
+    outcomes = service.import_search_results("formal synthesis", provider="crossref", limit=5)
+    assert outcomes[0].status == "imported"
+    source = store.get(outcomes[0].source_id)
+    entry = source.provenance["imports"][0]
+    assert entry["query"] == "formal synthesis"
+    assert entry["provider"] == "crossref"
+    assert entry["provider_metadata"]["id"] == "provider-1"
+    store.close()
