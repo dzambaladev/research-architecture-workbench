@@ -1,7 +1,7 @@
 import pytest
 from raw.evidence.service import EvidenceService
 from raw.integrations.base import PublicationRecord, ProviderNotFound
-from raw.models import Source, Claim
+from raw.models import Source, Claim, Project
 from raw.store import SQLiteStore
 
 class FakeProvider:
@@ -92,4 +92,22 @@ def test_search_results_can_be_imported_with_query_provenance():
     assert entry["query"] == "formal synthesis"
     assert entry["provider"] == "crossref"
     assert entry["provider_metadata"]["id"] == "provider-1"
+    store.close()
+
+def test_search_query_and_parameters_are_recorded_on_project():
+    store = SQLiteStore()
+    provider = FakeProvider()
+    provider.search = lambda query, limit=10: [
+        PublicationRecord(title="A paper", doi="10.1234/a", raw_metadata={"id": "W1"})
+    ]
+    project = store.save(Project(name="FGSA"))
+    service = EvidenceService(store, provider, FakeProvider())
+    results = service.search_publications("formal methods", "crossref", 7, project.id)
+    assert len(results) == 1
+    restored = store.get(project.id)
+    search = restored.settings["evidence_searches"][0]
+    assert search["query"] == "formal methods"
+    assert search["limit"] == 7
+    assert search["result_count"] == 1
+    assert search["results"][0]["provider_record_id"] == "W1"
     store.close()
