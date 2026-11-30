@@ -48,17 +48,24 @@ def _make_record(row: dict, method: str, raw: dict) -> PublicationRecord:
         abstract=row.get("abstract"), import_method=method, raw_metadata=raw,
     )
 
+def _read_text(source: str | Path, encoding: str) -> tuple[str, str]:
+    if isinstance(source, Path):
+        return source.read_text(encoding=encoding), source.name
+    if isinstance(source, str) and "\n" not in source and "\r" not in source:
+        try:
+            path = Path(source)
+            if path.is_file():
+                return path.read_text(encoding=encoding), path.name
+        except OSError:
+            pass
+    return str(source), "<string>"
+
 def parse_bibtex(source: str | Path) -> ImportBatch:
     try:
         import bibtexparser
     except ImportError as exc:
         raise RuntimeError("Install RAW with the 'bibtexparser' dependency") from exc
-    if isinstance(source, Path) or (isinstance(source, str) and "\n" not in source and Path(source).exists()):
-        path = Path(source)
-        content = path.read_text(encoding="utf-8")
-        filename = path.name
-    else:
-        content, filename = str(source), "<string>"
+    content, filename = _read_text(source, "utf-8")
     batch = ImportBatch()
     try:
         database = bibtexparser.loads(content)
@@ -77,12 +84,7 @@ def parse_bibtex(source: str | Path) -> ImportBatch:
     return batch
 
 def parse_csv(source: str | Path, column_mapping: dict[str, str] | None = None) -> ImportBatch:
-    if isinstance(source, Path) or (isinstance(source, str) and "\n" not in source and Path(source).exists()):
-        path = Path(source)
-        content = path.read_text(encoding="utf-8-sig")
-        filename = path.name
-    else:
-        content, filename = str(source), "<string>"
+    content, filename = _read_text(source, "utf-8-sig")
     batch = ImportBatch()
     mapping = {k.lower(): v for k, v in (column_mapping or {}).items()}
     aliases = {
