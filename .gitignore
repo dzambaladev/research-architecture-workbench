@@ -1,0 +1,20 @@
+# Local RAW data and databases
+.raw/
+*.sqlite
+*.sqlite3
+*.db
+
+# Local secrets
+.env
+.env.*
+!.env.example
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+build/
+dist/
+*.egg-info/
