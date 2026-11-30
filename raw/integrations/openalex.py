@@ -14,7 +14,7 @@ def _record(item: dict) -> PublicationRecord:
     return PublicationRecord(
         title=item.get("title"), authors=authors, year=year, doi=doi,
         url=item.get("doi") or item.get("id"),
-        publisher=(item.get("primary_location") or {}).get("source", {}).get("display_name"),
+        publisher=None,
         publication_type=item.get("type"), abstract=None,
         import_method="openalex", raw_metadata=item,
     )
