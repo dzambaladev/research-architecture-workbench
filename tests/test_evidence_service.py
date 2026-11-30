@@ -121,3 +121,19 @@ def test_different_dois_are_not_reported_as_possible_duplicate():
     ])[0]
     assert result.status == "imported"
     store.close()
+
+def test_bibtex_and_csv_import_flows_persist_provenance():
+    store = SQLiteStore()
+    service = EvidenceService(store, FakeProvider(), FakeProvider())
+    bibtex = """@article{bib1, title={BibTeX Paper}, author={Ada Lovelace}, year={2024}}"""
+    bib_outcomes, bib_issues = service.import_bibtex(bibtex)
+    csv_outcomes, csv_issues = service.import_csv(
+        "title,authors,year\\nCSV Paper,Grace Hopper,2023"
+    )
+    assert not bib_issues and bib_outcomes[0].status == "imported"
+    assert not csv_issues and csv_outcomes[0].status == "imported"
+    bib_source = store.get(bib_outcomes[0].source_id)
+    csv_source = store.get(csv_outcomes[0].source_id)
+    assert bib_source.provenance["imports"][0]["citation_key"] == "bib1"
+    assert csv_source.provenance["imports"][0]["row_number"] == 2
+    store.close()
