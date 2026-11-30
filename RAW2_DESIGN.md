@@ -148,6 +148,8 @@ Each adapter exposes:
 - raw provider metadata;
 - explicit provider identity.
 
+Search queries, provider, limit, timestamp, result count, and compact result identifiers are recorded in the associated Project.settings evidence-search history when a project ID is supplied.
+
 Use public documented endpoints only. HTTP requests must have a finite timeout and an identifiable User-Agent. Handle 404/not-found, rate limiting, server errors, malformed responses, and transport failures distinctly. Tests must use mocked HTTP responses and must not depend on live API availability.
 
 No API key is required for the baseline adapter. Optional provider credentials or email settings must be configuration, never committed secrets.
@@ -196,6 +198,7 @@ PDF paths must be handled defensively: reject path traversal in managed filename
 
 Provide explicit service operations to:
 
+- search publications and optionally persist search history on Project;
 - import normalized publication records;
 - import DOI/BibTeX/CSV batches;
 - attach a local PDF to a Source;
