@@ -155,17 +155,28 @@ class EvidenceService:
         if not isinstance(source, Source):
             raise ValueError(f"{source_id} is not a Source")
         result = register_pdf(path, self.managed_pdf_dir, self.max_pdf_bytes)
+        if source.local_file_checksum and source.local_file_checksum != result["checksum"]:
+            referenced = any(
+                item.id != source.id and item.local_file_checksum == result["checksum"]
+                for item in self.store.list_by_kind("source")
+            )
+            if not referenced:
+                result["path"].unlink(missing_ok=True)
+            raise ValueError("Source already has a different PDF; attach the new PDF to a separate Source")
+        provenance = dict(source.provenance or {})
+        attachments = list(provenance.get("pdf_attachments", []))
+        attachment = {
+            "attached_at": _now(), "sha256": result["checksum"],
+            "managed_path": result["relative_path"], "page_count": result["page_count"],
+            "original_filename": Path(path).name,
+        }
+        if not any(item.get("sha256") == result["checksum"] for item in attachments):
+            attachments.append(attachment)
+        provenance["pdf_attachments"] = attachments
         updated = source.model_copy(update={
             "local_file_path": str(Path(result["relative_path"])),
             "local_file_checksum": result["checksum"],
-            "provenance": {
-                **(source.provenance or {}),
-                "pdf_attachment": {
-                    "attached_at": _now(), "sha256": result["checksum"],
-                    "managed_path": result["relative_path"], "page_count": result["page_count"],
-                    "original_filename": Path(path).name,
-                },
-            },
+            "provenance": provenance,
         })
         self.store.save(updated)
         return result
@@ -174,7 +185,10 @@ class EvidenceService:
         source = self.store.get(source_id)
         if not isinstance(source, Source) or not source.local_file_path:
             raise ValueError("Source has no managed local PDF")
-        path = self.managed_pdf_dir / source.local_file_path
+        root = self.managed_pdf_dir.resolve()
+        path = (root / source.local_file_path).resolve()
+        if root not in path.parents:
+            raise ValueError("stored PDF path escapes the managed directory")
         return extract_pdf_pages(path)
 
     def create_evidence(self, source_id: str, text: str, evidence_type: str = "excerpt",
