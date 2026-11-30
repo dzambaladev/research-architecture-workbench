@@ -103,17 +103,37 @@ class EvidenceService:
     def import_dois(self, values) -> list[ImportOutcome]:
         return [self.import_doi(value) for value in values]
 
-    def search_publications(self, query: str, provider: str = "crossref", limit: int = 10,\n                            project_id: str | None = None):
+    def search_publications(self, query: str, provider: str = "crossref", limit: int = 10,
+                            project_id: str | None = None):
         if not query or not query.strip():
             raise ValueError("search query must not be empty")
         adapter = {"crossref": self.crossref, "openalex": self.openalex}.get(provider)
         if adapter is None:
             raise ValueError("provider must be crossref or openalex")
         records = adapter.search(query.strip(), limit=limit)
+        if project_id:
+            self.record_search(project_id, query.strip(), provider, limit, records)
         return records
 
-    def import_search_results(self, query: str, provider: str = "crossref", limit: int = 10):
-        records = self.search_publications(query, provider, limit)
+    def record_search(self, project_id: str, query: str, provider: str, limit: int, records) -> Project:
+        project = self.store.get(project_id)
+        if not isinstance(project, Project):
+            raise ValueError(f"{project_id} is not a Project")
+        settings = dict(project.settings or {})
+        history = list(settings.get("evidence_searches", []))
+        history.append({
+            "query": query, "provider": provider, "limit": limit,
+            "searched_at": _now(), "result_count": len(records),
+            "results": [{"title": item.title, "doi": item.doi,
+                         "provider_record_id": item.raw_metadata.get("id") or item.raw_metadata.get("DOI")}
+                        for item in records],
+        })
+        settings["evidence_searches"] = history
+        return self.store.save(project.model_copy(update={"settings": settings}))
+
+    def import_search_results(self, query: str, provider: str = "crossref", limit: int = 10,
+                              project_id: str | None = None):
+        records = self.search_publications(query, provider, limit, project_id)
         timestamp = _now()
         provenance = [
             {"input_kind": "provider_search", "provider": provider, "query": query,
