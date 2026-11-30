@@ -1,6 +1,7 @@
 # RAW Development Checkpoint
 
 **Current phase:** RAW-1 — Core Data Model  
+**Status:** ACCEPTED  
 **Specification:** PROJECT_SPEC.md 0.1.0  
 **Implementation design:** DATA_MODEL.md  
 **Branch:** main
@@ -17,16 +18,14 @@
 - [x] Transactional save, load, list, update, and delete operations.
 - [x] Automated model and persistence tests committed.
 - [x] README with local setup and minimal usage.
+- [x] GitHub Actions verification on Python 3.12.
+- [x] Full test suite passed: **26 passed in 0.19s**.
 
-## Not yet accepted
+## Acceptance
 
-- [ ] Execute the complete pytest suite in a Python 3.12+ environment.
-- [ ] Fix any failures and rerun the suite.
-- [ ] Confirm the RAW-1 acceptance criterion: all 15 object types can be created, saved, loaded, and validated; relation integrity tests pass.
+The RAW-1 acceptance criterion is met: all 15 domain object types can be created, saved, loaded, and validated. Persistence round-trip, relation integrity, update versioning, deletion restrictions, and database reopen behavior are covered by passing tests.
 
-## Current limitation
-
-Test files are committed but have not yet been executed against the checked-in repository. RAW-1 remains **in progress** until the verification items above are completed. No RAW-2 work should begin before RAW-1 acceptance.
+**RAW-1 is complete.** RAW-2 may begin only after a separate explicit authorization, following PROJECT_SPEC.md.
 
 ## Key implementation files
 
@@ -36,3 +35,10 @@ Test files are committed but have not yet been executed against the checked-in r
 - `raw/store.py`
 - `tests/test_models.py`
 - `tests/test_store.py`
+- `.github/workflows/tests.yml`
+
+## Verification
+
+- Workflow: https://github.com/dzambaladev/research-architecture-workbench/actions/runs/46329777108
+- Result: success
+- Runtime: Python 3.12
