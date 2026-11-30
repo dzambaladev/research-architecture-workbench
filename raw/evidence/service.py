@@ -101,6 +101,15 @@ class EvidenceService:
     def import_dois(self, values) -> list[ImportOutcome]:
         return [self.import_doi(value) for value in values]
 
+    def search_publications(self, query: str, provider: str = "crossref", limit: int = 10):
+        if not query or not query.strip():
+            raise ValueError("search query must not be empty")
+        adapter = {"crossref": self.crossref, "openalex": self.openalex}.get(provider)
+        if adapter is None:
+            raise ValueError("provider must be crossref or openalex")
+        records = adapter.search(query.strip(), limit=limit)
+        return records
+
     def import_bibtex(self, source) -> tuple[list[ImportOutcome], list]:
         batch = parse_bibtex(source)
         return self.import_records(batch.records, batch.provenance), batch.issues
@@ -186,12 +195,12 @@ class EvidenceService:
         fields = list(entities[0].model_dump(mode="json").keys()) if entities else []
         if not fields:
             fields = {
-                "source": ["id", "title", "authors", "year", "doi", "url", "publisher",
+                "source": ["id", "created_at", "updated_at", "version", "status", "title", "authors", "year", "doi", "url", "publisher",
                            "publication_type", "abstract", "local_file_path", "acquired_at",
                            "import_method", "local_file_checksum", "provenance", "relations"],
-                "evidence": ["id", "source_id", "evidence_type", "text", "locator", "context",
+                "evidence": ["id", "created_at", "updated_at", "version", "status", "source_id", "evidence_type", "text", "locator", "context",
                              "extracted_at", "extraction_method", "source_checksum", "provenance", "relations"],
-                "claim": ["id", "statement", "claim_type", "epistemic_status", "evidence_ids",
+                "claim": ["id", "created_at", "updated_at", "version", "status", "statement", "claim_type", "epistemic_status", "evidence_ids",
                           "created_by", "alternative_interpretations", "verification_comments",
                           "provenance", "relations"],
             }[kind]
