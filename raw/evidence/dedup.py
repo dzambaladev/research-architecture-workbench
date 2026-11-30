@@ -35,6 +35,12 @@ def find_duplicate(record, store, pdf_checksum: str | None = None) -> DedupDecis
     possible = []
     if title:
         for source in sources:
+            if record.doi and source.doi:
+                try:
+                    if normalize_doi(record.doi) != normalize_doi(source.doi):
+                        continue
+                except ValueError:
+                    continue
             if normalize_title(source.title) == title and source.year == record.year:
                 first_a = (source.authors or [""])[0].casefold()
                 first_b = (record.authors or [""])[0].casefold()
