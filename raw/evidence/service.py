@@ -11,7 +11,7 @@ from raw.evidence.doi import resolve_doi
 from raw.evidence.importers import parse_bibtex, parse_csv
 from raw.evidence.pdf import register_pdf, extract_pdf_pages
 from raw.integrations.base import ProviderError, ProviderNotFound
-from raw.models import Source, Evidence, Claim
+from raw.models import Source, Evidence, Claim, Project
 
 @dataclass
 class ImportOutcome:
@@ -103,7 +103,7 @@ class EvidenceService:
     def import_dois(self, values) -> list[ImportOutcome]:
         return [self.import_doi(value) for value in values]
 
-    def search_publications(self, query: str, provider: str = "crossref", limit: int = 10):
+    def search_publications(self, query: str, provider: str = "crossref", limit: int = 10,\n                            project_id: str | None = None):
         if not query or not query.strip():
             raise ValueError("search query must not be empty")
         adapter = {"crossref": self.crossref, "openalex": self.openalex}.get(provider)
