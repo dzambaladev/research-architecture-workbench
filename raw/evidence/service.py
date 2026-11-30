@@ -155,6 +155,14 @@ class EvidenceService:
         if not isinstance(source, Source):
             raise ValueError(f"{source_id} is not a Source")
         result = register_pdf(path, self.managed_pdf_dir, self.max_pdf_bytes)
+        duplicate = next((
+            item for item in self.store.list_by_kind("source")
+            if item.id != source.id and item.local_file_checksum == result["checksum"]
+        ), None)
+        if duplicate:
+            return {"status": "matched_existing", "duplicate_source_id": duplicate.id,
+                    "checksum": result["checksum"], "path": result["path"],
+                    "relative_path": result["relative_path"], "page_count": result["page_count"]}
         if source.local_file_checksum and source.local_file_checksum != result["checksum"]:
             referenced = any(
                 item.id != source.id and item.local_file_checksum == result["checksum"]
