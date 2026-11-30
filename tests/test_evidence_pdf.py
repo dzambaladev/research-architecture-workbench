@@ -69,3 +69,22 @@ def test_extract_pages_rejects_path_traversal(tmp_path):
     with pytest.raises(ValueError, match="escapes"):
         service.extract_pages(source.id)
     store.close()
+
+def test_pdf_checksum_reuses_existing_source_identity(tmp_path):
+    original = tmp_path / "shared.pdf"
+    doc = fitz.open()
+    page = doc.new_page()
+    page.insert_text((72, 72), "Same publication file")
+    doc.save(original)
+    doc.close()
+    store = SQLiteStore()
+    first = store.save(Source(title="First metadata record"))
+    second = store.save(Source(title="Second metadata record"))
+    service = EvidenceService(store, EmptyProvider(), EmptyProvider(), tmp_path / "managed")
+    attached = service.attach_pdf(first.id, original)
+    duplicate = service.attach_pdf(second.id, original)
+    assert duplicate["status"] == "matched_existing"
+    assert duplicate["duplicate_source_id"] == first.id
+    assert store.get(second.id).local_file_checksum is None
+    assert store.get(first.id).local_file_checksum == attached["checksum"]
+    store.close()
