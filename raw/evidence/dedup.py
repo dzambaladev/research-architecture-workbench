@@ -16,7 +16,7 @@ def normalize_title(value: str) -> str:
     value = unicodedata.normalize("NFKC", value or "").casefold()
     return re.sub(r"\s+", " ", re.sub(r"[^\w\s]", " ", value)).strip()
 
-def find_duplicate(record, store, pdf_checksum: str | None = None) -> DedupDecision:
+def find_duplicate(record, store) -> DedupDecision:
     sources = store.list_by_kind("source")
     if record.doi:
         doi = normalize_doi(record.doi)
@@ -27,10 +27,6 @@ def find_duplicate(record, store, pdf_checksum: str | None = None) -> DedupDecis
                         return DedupDecision("exact", source, "normalized_doi", [])
                 except ValueError:
                     pass
-    if pdf_checksum:
-        for source in sources:
-            if source.local_file_checksum and source.local_file_checksum.lower() == pdf_checksum.lower():
-                return DedupDecision("exact", source, "pdf_sha256", [])
     title = normalize_title(record.title or "")
     possible = []
     if title:
