@@ -5,10 +5,10 @@ RAW is a local research workbench for designing, formalizing, comparing, and exp
 ## Current implementation status
 
 - Project specification: [PROJECT_SPEC.md](PROJECT_SPEC.md)
-- Core data model and implementation contract: [DATA_MODEL.md](DATA_MODEL.md)
+- Core data model: [DATA_MODEL.md](DATA_MODEL.md)
 - Current phase: RAW-1 — Core Data Model
-- Implemented: Pydantic domain models and SQLite persistence
-- Verification: automated tests are committed; execution is still pending
+- Status: **RAW-1 accepted**
+- Verification: **26 tests passed** on Python 3.12
 
 ## Requirements
 
@@ -49,4 +49,8 @@ with SQLiteStore("raw.sqlite3") as store:
     print(restored.statement)
 ```
 
-RAW-1 is limited to domain models, validation, identifiers, typed relations, SQLite persistence, and integrity tests. Discovery, PDF extraction, UI, LLM integrations, and architecture generation belong to later phases in PROJECT_SPEC.md.
+RAW-1 delivers domain models, validation, identifiers, typed relations, SQLite persistence, and integrity tests. Discovery, PDF extraction, UI, LLM integrations, and architecture generation belong to later phases in PROJECT_SPEC.md.
+
+## Verification
+
+[GitHub Actions — RAW tests](https://github.com/dzambaladev/research-architecture-workbench/actions/runs/46329777108)
