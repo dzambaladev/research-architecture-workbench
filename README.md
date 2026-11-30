@@ -6,8 +6,9 @@ RAW is a local research workbench for designing, formalizing, comparing, and exp
 
 - Project specification: [PROJECT_SPEC.md](PROJECT_SPEC.md)
 - Core data model: [DATA_MODEL.md](DATA_MODEL.md)
-- Current phase: RAW-1 — Core Data Model
-- Status: **RAW-1 accepted**
+- RAW-2 execution design: [RAW2_DESIGN.md](RAW2_DESIGN.md)
+- Current phase: RAW-2 — Evidence Engine
+- Status: **design committed; implementation pending**
 - Verification: **26 tests passed** on Python 3.12
 
 ## Requirements
