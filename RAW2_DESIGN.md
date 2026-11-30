@@ -181,7 +181,7 @@ The deduplication API must return the match basis and confidence category, not o
 - Accept a local PDF path supplied by the user/caller; no arbitrary remote PDF downloader.
 - Verify that the file exists, is a readable PDF, and is within a documented configurable size limit.
 - Compute SHA-256 from the original bytes.
-- Copy the file into a managed project data directory using a deterministic, non-user-controlled filename derived from its checksum.
+- Copy the file into a managed project data directory (default: `.raw/data/pdfs/`, configurable by the caller) using a deterministic, non-user-controlled filename derived from its checksum.
 - Store a project-relative managed path and checksum in Source.local_file_path and Source.local_file_checksum.
 - Do not delete or modify the user's original file.
 - Identical bytes must not be copied repeatedly.
@@ -207,7 +207,7 @@ Provide explicit service operations to:
 Validation rules:
 - Evidence cannot be persisted without an existing Source.
 - Claim evidence references must all resolve to Evidence objects.
-- a Claim with no Evidence is allowed only when its type is `hypothesis`; descriptive and interpretive Claims without Evidence remain allowed only as `unverified` if the model permits them, and must never be marked supported by this service.
+- a Claims without Evidence may be stored only with epistemic status `unverified`. A hypothesis may be stored without Evidence as explicitly stated in PROJECT_SPEC.md. The service never marks a Claim `supported` merely because Evidence references exist.
 - the service does not infer epistemic status from the mere presence or count of Evidence.
 - Source, Evidence, and Claim provenance records origin, method, timestamp, and relevant source/file checksum where available.
 
@@ -245,7 +245,7 @@ Provenance is append-preserving: new imports must not erase the record of earlie
 
 ## 11. Export
 
-Provide deterministic JSON and CSV export for the RAW-2 corpus (Sources, Evidence, Claims), including identifiers, relations/references, statuses, and provenance. JSON is the lossless interchange format. CSV is a tabular convenience export; nested values must be serialized as JSON strings rather than discarded.
+Provide deterministic JSON, CSV, and Markdown export for the RAW-2 corpus (Sources, Evidence, Claims), including identifiers, relations/references, statuses, and provenance. JSON is the lossless interchange format. CSV is a tabular convenience export; nested values must be serialized as JSON strings rather than discarded. Markdown is a readable research register, not a lossless interchange format.
 
 Exports must be generated from persisted records and be reproducible for unchanged data. Exporting does not mutate stored entities.
 
