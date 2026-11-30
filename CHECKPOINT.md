@@ -1,55 +1,52 @@
 # RAW Development Checkpoint
 
 **Current phase:** RAW-2 — Evidence Engine  
-**Phase authorization:** APPROVED by user  
+**Status:** ACCEPTED  
+**Phase authorization:** Explicitly approved by user  
 **Phase design:** [RAW2_DESIGN.md](RAW2_DESIGN.md)  
-**Design status:** COMMITTED  
-**Implementation status:** NOT STARTED  
 **Project specification:** PROJECT_SPEC.md 0.1.0 — APPROVED  
 **Branch:** main
 
-## Completed
+## Completed phases
 
 - [x] RAW-0 — Project Foundation.
 - [x] RAW-1 — Core Data Model accepted.
-- [x] Pydantic models for all 15 domain object types.
-- [x] SQLite persistence and relation integrity.
-- [x] RAW-1 automated test suite: 26 passed on Python 3.12.
-- [x] RAW-2 authorized by user.
-- [x] RAW-2 execution design committed in `RAW2_DESIGN.md`.
-- [x] Corrected PROJECT_SPEC.md status metadata to reflect its prior explicit approval.
+- [x] RAW-2 — Evidence Engine accepted.
 
-## RAW-2 scope
+## RAW-2 implementation
 
-- DOI import and DOI normalization.
-- BibTeX and CSV import.
-- OpenAlex and Crossref adapters.
-- Conservative deduplication.
-- Local PDF management and page-level text extraction.
-- Evidence and Claim creation with referential validation.
-- Provenance preservation.
-- JSON, CSV, and Markdown export.
-
-## RAW-2 implementation checklist
-
-- [ ] Normalized publication record and adapter contract.
-- [ ] Crossref and OpenAlex adapters with mocked tests.
-- [ ] DOI, BibTeX, and CSV import workflows.
-- [ ] Conservative deduplication.
-- [ ] Local PDF management and page extraction.
-- [ ] Evidence/Claim service validation and provenance.
-- [ ] JSON, CSV, and Markdown export.
-- [ ] Full test suite and GitHub Actions pass.
-- [ ] README and checkpoint updated after verification.
+- [x] DOI normalization and batch import.
+- [x] Crossref and OpenAlex adapters: DOI lookup and bibliographic search.
+- [x] Provider errors distinguished from not-found responses.
+- [x] Search query history, provider, limit, timestamp, and result identifiers persisted on Project when project-scoped search is requested.
+- [x] BibTeX import with citation-key, entry-type, and raw-field provenance.
+- [x] CSV import with canonical headers, aliases, custom mapping, and row-level provenance.
+- [x] Conservative deduplication: exact normalized DOI; probable title/year/author matches require review; conflicting DOI values are not merged.
+- [x] Local PDF validation, SHA-256, managed storage, duplicate-file reuse, and page-level text extraction.
+- [x] PDF path traversal protection and prevention of silent replacement of a Source's existing PDF.
+- [x] Evidence creation with Source reference validation and source checksum.
+- [x] Claim creation with Evidence reference validation; unsupported Claims are not automatically promoted.
+- [x] Provenance retained through SQLite persistence and reopen.
+- [x] JSON, CSV, and Markdown corpus export.
+- [x] Local data, database files, and secrets excluded through `.gitignore`.
+- [x] README usage documentation updated.
 
 ## Acceptance
 
-A deterministic offline test corpus containing DOI, BibTeX, CSV, and local PDF inputs must be importable, deduplicated, reviewed, represented as Sources/Evidence/Claims, persisted, and exported without loss of provenance. All RAW-1 tests must remain green.
+The RAW-2 acceptance criterion is met. Offline test fixtures cover DOI resolution using mocked providers, BibTeX, CSV, local PDF inputs, deduplication, Evidence/Claim creation, provenance, persistence, and export.
 
-RAW-3 is not authorized and must not begin as part of RAW-2.
+**GitHub Actions:** [RAW tests — successful](https://github.com/dzambaladev/research-architecture-workbench/actions/runs/46336633899)  
+**Result:** **53 passed in 0.47s**  
+**Runtime:** Python 3.12
 
-## Previous verification
+All RAW-1 tests remain green. No live provider API is required for the automated test suite.
 
-- RAW-1 workflow: https://github.com/dzambaladev/research-architecture-workbench/actions/runs/46329777108
-- Result: success
-- Runtime: Python 3.12
+## Boundaries
+
+- RAW-2 is complete.
+- RAW-3 — Architecture Model — is **not authorized** and must not begin without a separate explicit approval.
+- No UI, LLM orchestration, architecture generation, or operator execution was added in RAW-2.
+
+## Next step
+
+Wait for explicit authorization before starting RAW-3.
