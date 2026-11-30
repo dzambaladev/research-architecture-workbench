@@ -1,0 +1,79 @@
+import pytest
+from raw.evidence.service import EvidenceService
+from raw.integrations.base import PublicationRecord, ProviderNotFound
+from raw.models import Source, Claim
+from raw.store import SQLiteStore
+
+class FakeProvider:
+    name = "fake"
+    def __init__(self, record=None, error=None):
+        self.record, self.error = record, error
+    def lookup_doi(self, doi):
+        if self.error: raise self.error
+        return self.record
+    def search(self, query, limit=10):
+        return []
+
+def test_import_doi_and_exact_dedup_preserve_identity_and_existing_metadata():
+    store = SQLiteStore()
+    service = EvidenceService(store, FakeProvider(PublicationRecord(title="Paper", doi="10.1234/x", publisher="Existing")),
+                              FakeProvider())
+    first = service.import_doi("10.1234/x")
+    assert first.status == "imported"
+    source = store.get(first.source_id)
+    service.crossref.record = PublicationRecord(title="New title", doi="10.1234/X", publisher="Overwrite")
+    second = service.import_doi("10.1234/X")
+    assert second.status == "matched_existing"
+    restored = store.get(first.source_id)
+    assert second.source_id == first.source_id
+    assert restored.title == "Paper"
+    assert restored.publisher == "Existing"
+    assert len(restored.provenance["imports"]) == 2
+    store.close()
+
+def test_possible_duplicate_is_not_auto_merged():
+    store = SQLiteStore()
+    service = EvidenceService(store, FakeProvider(), FakeProvider())
+    source = store.save(Source(title="Same Paper", year=2020, authors=["A Author"]))
+    result = service.import_records([PublicationRecord(title="Same Paper", year=2020, authors=["A Author"])])[0]
+    assert result.status == "possible_duplicate"
+    assert result.source_id is None
+    assert result.candidates[0]["source_id"] == source.id
+    store.close()
+
+def test_evidence_and_claim_references_are_validated():
+    store = SQLiteStore()
+    service = EvidenceService(store, FakeProvider(), FakeProvider())
+    with pytest.raises(KeyError):
+        service.create_evidence("src_" + "a"*32, "quote")
+    source = store.save(Source(title="Source"))
+    evidence = service.create_evidence(source.id, "A quoted excerpt", locator="page:2")
+    claim = service.create_claim("The paper states X", "descriptive", [evidence.id])
+    assert claim.evidence_ids == [evidence.id]
+    with pytest.raises(KeyError):
+        service.create_claim("Unsupported", "descriptive", ["evd_" + "f"*32])
+    with pytest.raises(ValueError):
+        service.create_claim("Overstated", "hypothesis", [], epistemic_status="supported")
+    hypothesis = service.create_claim("Open question", "hypothesis")
+    assert hypothesis.epistemic_status == "unverified"
+    store.close()
+
+def test_claim_without_evidence_cannot_be_marked_supported():
+    store = SQLiteStore()
+    service = EvidenceService(store, FakeProvider(), FakeProvider())
+    with pytest.raises(ValueError):
+        service.create_claim("No source", "interpretive", epistemic_status="supported")
+    store.close()
+
+def test_exports_keep_provenance():
+    store = SQLiteStore()
+    service = EvidenceService(store, FakeProvider(), FakeProvider())
+    source = store.save(Source(title="Exported", provenance={"origin": "test"}))
+    evidence = service.create_evidence(source.id, "Excerpt")
+    service.create_claim("A hypothesis", "hypothesis")
+    payload = service.export_json()
+    assert '"origin": "test"' in payload
+    assert evidence.id in payload
+    assert "## Sources" in service.export_markdown()
+    assert "provenance" in service.export_csv("source")
+    store.close()
