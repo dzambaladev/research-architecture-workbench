@@ -29,8 +29,10 @@ def _json_value(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, default=str)
 
 class EvidenceService:
-    def __init__(self, store, crossref=None, openalex=None, managed_pdf_dir: str | Path = ".raw/data/pdfs"):
+    def __init__(self, store, crossref=None, openalex=None, managed_pdf_dir: str | Path = ".raw/data/pdfs",
+                 max_pdf_bytes: int = 50 * 1024 * 1024):
         self.store = store
+        self.max_pdf_bytes = max_pdf_bytes
         if crossref is None or openalex is None:
             from raw.integrations import CrossrefAdapter, OpenAlexAdapter
             crossref = crossref or CrossrefAdapter()
@@ -110,6 +112,16 @@ class EvidenceService:
         records = adapter.search(query.strip(), limit=limit)
         return records
 
+    def import_search_results(self, query: str, provider: str = "crossref", limit: int = 10):
+        records = self.search_publications(query, provider, limit)
+        timestamp = _now()
+        provenance = [
+            {"input_kind": "provider_search", "provider": provider, "query": query,
+             "retrieved_at": timestamp, "provider_metadata": record.raw_metadata}
+            for record in records
+        ]
+        return self.import_records(records, provenance)
+
     def import_bibtex(self, source) -> tuple[list[ImportOutcome], list]:
         batch = parse_bibtex(source)
         return self.import_records(batch.records, batch.provenance), batch.issues
@@ -122,7 +134,7 @@ class EvidenceService:
         source = self.store.get(source_id)
         if not isinstance(source, Source):
             raise ValueError(f"{source_id} is not a Source")
-        result = register_pdf(path, self.managed_pdf_dir)
+        result = register_pdf(path, self.managed_pdf_dir, self.max_pdf_bytes)
         updated = source.model_copy(update={
             "local_file_path": str(Path(result["relative_path"])),
             "local_file_checksum": result["checksum"],
