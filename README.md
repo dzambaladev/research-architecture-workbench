@@ -8,8 +8,8 @@ RAW is a local research workbench for designing, formalizing, comparing, and exp
 - Core data model: [DATA_MODEL.md](DATA_MODEL.md)
 - RAW-2 execution design: [RAW2_DESIGN.md](RAW2_DESIGN.md)
 - Current phase: RAW-2 — Evidence Engine
-- Status: **RAW-2 implementation in progress; verification pending**
-- Previous stable verification: **46 tests passed** on Python 3.12
+- Status: **RAW-2 accepted**
+- Verification: **53 tests passed** on Python 3.12
 
 ## Requirements
 
@@ -85,4 +85,4 @@ RAW-1 supplies the validated domain models and SQLite persistence. RAW-2 adds so
 
 ## Verification
 
-[GitHub Actions — RAW tests](https://github.com/dzambaladev/research-architecture-workbench/actions/runs/46329777108)
+[GitHub Actions — RAW tests](https://github.com/dzambaladev/research-architecture-workbench/actions/runs/46336633899)
