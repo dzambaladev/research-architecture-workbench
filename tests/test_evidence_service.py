@@ -111,3 +111,13 @@ def test_search_query_and_parameters_are_recorded_on_project():
     assert search["result_count"] == 1
     assert search["results"][0]["provider_record_id"] == "W1"
     store.close()
+
+def test_different_dois_are_not_reported_as_possible_duplicate():
+    store = SQLiteStore()
+    service = EvidenceService(store, FakeProvider(), FakeProvider())
+    store.save(Source(title="Same title", year=2020, authors=["A Author"], doi="10.1234/one"))
+    result = service.import_records([
+        PublicationRecord(title="Same title", year=2020, authors=["A Author"], doi="10.1234/two")
+    ])[0]
+    assert result.status == "imported"
+    store.close()
